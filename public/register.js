@@ -1,8 +1,9 @@
 import api from './api.js';
+import getSession from './session.js';
 
-const token = localStorage.getItem('token');
+const session = getSession;
 
-if (token) {
+if (session?.token) {
   window.location.replace('index.html');
 }
 
@@ -18,7 +19,7 @@ formDOM.addEventListener('submit', async (e) => {
   const values = Object.fromEntries(formData.entries());
   try {
     const { data } = await api.post('/auth/register', values);
-    localStorage.setItem('token', data.token);
+    localStorage.setItem('session', JSON.stringify(data));
     window.location.replace('index.html');
   } catch (error) {
     formErrorDOM.textContent = error.response.data.message;

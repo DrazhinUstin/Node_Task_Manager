@@ -1,8 +1,9 @@
 import api from './api.js';
+import getSession from './session.js';
 
-const token = localStorage.getItem('token');
+const session = getSession();
 
-if (!token) {
+if (!session?.token) {
   window.location.replace('login.html');
 }
 

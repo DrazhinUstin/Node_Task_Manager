@@ -9,6 +9,20 @@
   </head>
   <body>
     <main class="container">
+      <div class="menu-container">
+        <button id="user-menu-btn" class="menu-btn">
+          <i class="fa-solid fa-circle-user"></i><span>Username</span
+          ><i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <ul id="user-menu" class="menu">
+          <li class="menu-item">
+            <a href="profile.html"><i class="fa-solid fa-user-pen"></i>Profile</a>
+          </li>
+          <li class="menu-item-destructive">
+            <button><i class="fa-solid fa-right-from-bracket"></i>Sign out</button>
+          </li>
+        </ul>
+      </div>
       <h1 class="text-center">Task Manager</h1>
       <form class="task-form">
         <div>
@@ -22,5 +36,6 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/axios@1.19.0/dist/axios.min.js"></script>
     <script type="module" src="index.js"></script>
+    <script type="module" src="user-menu.js"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@ async function register(req, res, next) {
 
     const token = user.signJWT();
 
-    res.status(201).json({ token });
+    res.status(201).json({ token, user: { id: user._id, username: user.username } });
   } catch (error) {
     next(error);
   }
@@ -35,7 +35,7 @@ async function login(req, res, next) {
 
     const token = user.signJWT();
 
-    res.status(200).json({ token });
+    res.status(200).json({ token, user: { id: user._id, username: user.username } });
   } catch (error) {
     next(error);
   }
