@@ -41,4 +41,40 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+async function getUser(req, res, next) {
+  try {
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      throw new CustomError('User not found!', 404);
+    }
+
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function updateUser(req, res, next) {
+  try {
+    const { username, email, password } = req.body;
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      throw new CustomError('User not found!', 404);
+    }
+
+    Object.assign(user, { username, email, ...(password ? { password } : {}) });
+
+    const updatedUser = await user.save();
+
+    const token = updatedUser.signJWT();
+
+    res.status(200).json({ user: { id: updatedUser._id, username: updatedUser.username }, token });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { register, login, getUser, updateUser };

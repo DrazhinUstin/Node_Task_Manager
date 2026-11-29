@@ -1,7 +1,7 @@
 import api from './api.js';
 import getSession from './session.js';
 
-const session = getSession;
+const session = getSession();
 
 if (session?.token) {
   window.location.replace('index.html');

@@ -2,8 +2,11 @@ import getSession from './session.js';
 
 const api = axios.create({ baseURL: '/api/v1' });
 
+const protectedRoutes = ['/tasks', '/auth/user'];
+
 api.interceptors.request.use(function (config) {
-  if (config.url.startsWith('/tasks')) {
+  const isRouteProtected = protectedRoutes.some((route) => config.url.startsWith(route));
+  if (isRouteProtected) {
     const session = getSession();
     config.headers.set('Authorization', `Bearer ${session?.token}`);
   }
