@@ -3,8 +3,34 @@ const CustomError = require('../lib/custom-error');
 
 async function getAllTasks(req, res, next) {
   try {
-    const tasks = await Task.find({ author: req.user.id }).sort('-createdAt');
-    res.status(200).json({ success: true, data: tasks });
+    const { query, completed, sort = '-createdAt' } = req.query;
+
+    const filters = { author: req.user.id };
+
+    if (query) {
+      filters.name = { $regex: query, $options: 'i' };
+    }
+
+    if (completed) {
+      filters.completed = completed === 'true' ? true : false;
+    }
+
+    const page = Number(req.query.page) || 1;
+
+    const limit = Number(req.query.limit) || 10;
+
+    const options = {
+      sort,
+      skip: (page - 1) * limit,
+      limit,
+    };
+
+    const [tasks, total] = await Promise.all([
+      Task.find(filters, null, options),
+      Task.countDocuments(filters),
+    ]);
+
+    res.status(200).json({ success: true, data: { tasks, total } });
   } catch (error) {
     next(error);
   }

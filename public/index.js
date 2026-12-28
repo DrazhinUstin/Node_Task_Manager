@@ -1,5 +1,6 @@
 import api from './api.js';
 import getSession from './session.js';
+import { debounce } from './utils.js';
 
 const session = getSession();
 
@@ -12,6 +13,9 @@ const taskForm = document.querySelector('.task-form');
 const taskFormInput = taskForm.querySelector('input');
 const taskFormButton = taskForm.querySelector('button');
 const taskFormError = taskForm.nextElementSibling;
+const queryFilter = document.getElementById('query');
+const completedFilter = document.getElementById('completed');
+const sortPicker = document.getElementById('sort');
 
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -42,13 +46,41 @@ tasksDOM.addEventListener('click', async (e) => {
   }
 });
 
+queryFilter.addEventListener('input', debounce(displayTasks));
+
+completedFilter.addEventListener('change', displayTasks);
+
+sortPicker.addEventListener('change', displayTasks);
+
 displayTasks();
 
 async function displayTasks() {
   tasksDOM.innerHTML = '<span class="spinner"></span>';
+
+  const searchParams = new URLSearchParams();
+  const query = queryFilter.value.trim();
+  const completed = completedFilter.value;
+  const sort = sortPicker.value;
+
+  if (query) searchParams.set('query', query);
+
+  if (completed) searchParams.set('completed', completed);
+
+  if (sort) searchParams.set('sort', sort);
+
   try {
-    const response = await api.get('/tasks');
-    tasksDOM.innerHTML = response.data.data
+    const response = await api.get('/tasks', {
+      params: Object.fromEntries(searchParams.entries()),
+    });
+
+    const { tasks } = response.data.data;
+
+    if (!tasks.length) {
+      tasksDOM.innerHTML = '<p class="text-center">No tasks were found!</p>';
+      return;
+    }
+
+    tasksDOM.innerHTML = tasks
       .map(
         ({ _id, name, completed }) => `<li class="task" data-id="${_id}">
           <p class="${completed ? 'completed' : ''}">${name}</p>

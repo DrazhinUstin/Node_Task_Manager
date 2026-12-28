@@ -32,6 +32,26 @@
         <button class="btn"><i class="fa-solid fa-plus"></i>Add task</button>
       </form>
       <div class="task-form-error"></div>
+      <div class="filters">
+        <div>
+          <input type="text" id="query" placeholder="Search task..." />
+        </div>
+        <div>
+          <select id="completed">
+            <option value="">All tasks</option>
+            <option value="true">Completed</option>
+            <option value="false">Uncompleted</option>
+          </select>
+        </div>
+        <div>
+          <select id="sort">
+            <option value="-createdAt">Newest first</option>
+            <option value="createdAt">Oldest first</option>
+            <option value="name">A to Z</option>
+            <option value="-name">Z to A</option>
+          </select>
+        </div>
+      </div>
       <ul class="task-list"></ul>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/axios@1.19.0/dist/axios.min.js"></script>
