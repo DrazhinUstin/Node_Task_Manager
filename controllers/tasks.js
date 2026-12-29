@@ -30,7 +30,7 @@ async function getAllTasks(req, res, next) {
       Task.countDocuments(filters),
     ]);
 
-    res.status(200).json({ success: true, data: { tasks, total } });
+    res.status(200).json({ success: true, data: { tasks, totalPages: Math.ceil(total / limit) } });
   } catch (error) {
     next(error);
   }

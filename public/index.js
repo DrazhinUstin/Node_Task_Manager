@@ -1,6 +1,6 @@
 import api from './api.js';
 import getSession from './session.js';
-import { debounce } from './utils.js';
+import { debounce, generatePagination } from './utils.js';
 
 const session = getSession();
 
@@ -16,6 +16,8 @@ const taskFormError = taskForm.nextElementSibling;
 const queryFilter = document.getElementById('query');
 const completedFilter = document.getElementById('completed');
 const sortPicker = document.getElementById('sort');
+const paginationDOM = document.getElementById('tasks-pagination');
+let currentPage = 1;
 
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -52,6 +54,16 @@ completedFilter.addEventListener('change', displayTasks);
 
 sortPicker.addEventListener('change', displayTasks);
 
+paginationDOM.addEventListener('click', (e) => {
+  const elem = e.target.closest('button');
+  if (!elem) return;
+  const value = elem.dataset.value;
+  if (value === '<') currentPage = currentPage - 1;
+  else if (value === '>') currentPage = currentPage + 1;
+  else currentPage = +value;
+  displayTasks();
+});
+
 displayTasks();
 
 async function displayTasks() {
@@ -66,23 +78,23 @@ async function displayTasks() {
 
   if (completed) searchParams.set('completed', completed);
 
+  if (!!searchParams.toString()) currentPage = 1;
+
   if (sort) searchParams.set('sort', sort);
+
+  searchParams.set('page', currentPage);
 
   try {
     const response = await api.get('/tasks', {
       params: Object.fromEntries(searchParams.entries()),
     });
 
-    const { tasks } = response.data.data;
+    const { tasks, totalPages } = response.data.data;
 
-    if (!tasks.length) {
-      tasksDOM.innerHTML = '<p class="text-center">No tasks were found!</p>';
-      return;
-    }
-
-    tasksDOM.innerHTML = tasks
-      .map(
-        ({ _id, name, completed }) => `<li class="task" data-id="${_id}">
+    tasksDOM.innerHTML = !!tasks.length
+      ? tasks
+          .map(
+            ({ _id, name, completed }) => `<li class="task" data-id="${_id}">
           <p class="${completed ? 'completed' : ''}">${name}</p>
           <a href="task.html?id=${_id}" class="btn-icon">
             <i class="fa-solid fa-pen-to-square"></i>
@@ -91,8 +103,22 @@ async function displayTasks() {
             <i class="fa-solid fa-trash"></i>
           </button>
         </li>`,
-      )
-      .join('');
+          )
+          .join('')
+      : '<p class="text-center">No tasks were found!</p>';
+
+    paginationDOM.innerHTML =
+      generatePagination(currentPage, totalPages)
+        ?.map((item) => {
+          if (item === '<') {
+            return `<button data-value="${item}" class="arrow"><i class="fa-solid fa-chevron-left"></i></button>`;
+          }
+          if (item === '>') {
+            return `<button data-value="${item}" class="arrow"><i class="fa-solid fa-chevron-right"></i></button>`;
+          }
+          return `<button data-value="${item}" class="page-number${item === currentPage ? ' active' : ''}">${item}</button>`;
+        })
+        .join('') ?? '';
   } catch (error) {
     console.error(error);
     tasksDOM.innerHTML = `<p class="text-center">Failed to load tasks. The error message is: ${error.response.data.message}</p>`;
