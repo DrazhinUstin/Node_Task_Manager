@@ -8,15 +8,15 @@ if (!session?.token) {
   window.location.replace('login.html');
 }
 
-const tasksDOM = document.querySelector('.task-list');
-const taskForm = document.querySelector('.task-form');
+const tasksDOM = document.getElementById('task-list');
+const taskForm = document.getElementById('task-form');
 const taskFormInput = taskForm.querySelector('input');
 const taskFormButton = taskForm.querySelector('button');
 const taskFormError = taskForm.nextElementSibling;
 const queryFilter = document.getElementById('query');
 const completedFilter = document.getElementById('completed');
 const sortPicker = document.getElementById('sort');
-const paginationDOM = document.getElementById('tasks-pagination');
+const paginationDOM = document.getElementById('task-pagination');
 let currentPage = 1;
 
 taskForm.addEventListener('submit', async (e) => {

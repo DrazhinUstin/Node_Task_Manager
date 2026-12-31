@@ -175,8 +175,7 @@ button {
 }
 
 .form,
-.task-form,
-.filters {
+.filter-bar {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -231,7 +230,7 @@ button {
   }
 }
 
-.filters {
+.filter-bar {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -243,8 +242,7 @@ button {
   }
 }
 
-.form-error,
-.task-form-error {
+.form-error {
   color: var(--color-destructive);
   text-align: center;
 }
@@ -256,6 +254,8 @@ button {
 }
 
 .menu-btn {
+  min-width: 6rem;
+  justify-content: space-between;
   i:last-child {
     transition: var(--transition);
   }
@@ -312,7 +312,7 @@ button {
   }
 }
 
-.task-list {
+.list {
   display: flex;
   flex-direction: column;
   row-gap: 1rem;

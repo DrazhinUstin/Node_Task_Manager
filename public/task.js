@@ -9,7 +9,7 @@ if (!session?.token) {
 
 const searchParams = new URLSearchParams(window.location.search);
 const taskId = searchParams.get('id');
-const taskFormDOM = document.querySelector('.task-form');
+const taskFormDOM = document.getElementById('task-form');
 const taskFormInput = taskFormDOM.querySelector('input[type="text"]');
 const taskFormCheckbox = taskFormDOM.querySelector('input[type="checkbox"]');
 const taskFormButton = taskFormDOM.querySelector('button');
